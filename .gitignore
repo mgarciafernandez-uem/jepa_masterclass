@@ -1,2 +1,4 @@
 my_env/
 data/
+*.npy
+*.pt
