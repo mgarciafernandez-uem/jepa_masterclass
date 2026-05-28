@@ -1,4 +1,4 @@
 my_env/
 data/
-*.npy
-*.pt
+mnist_test_seq.npy
+video_jepa.pt
