@@ -278,6 +278,7 @@ def plot_losses(train_losses, val_losses, save_path="losses.png"):
     plt.xlabel("Epoch")
     plt.ylabel("Smooth L1 loss")
     plt.title("Video JEPA – training curves")
+    plt.yscale("log")
     plt.legend()
     plt.tight_layout()
     plt.savefig(save_path, dpi=120)
@@ -297,7 +298,7 @@ def main():
     N_PRED = 5
     SEQ_LEN = N_CTX + N_PRED
     BATCH_SIZE = 64
-    EPOCHS = 50
+    EPOCHS = 150
     LR = 1e-3
     DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
