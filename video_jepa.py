@@ -5,6 +5,7 @@ from torch.utils.data import DataLoader, Dataset
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
+import matplotlib.animation as animation
 import os
 import urllib.request
 
@@ -286,6 +287,34 @@ def plot_losses(train_losses, val_losses, save_path="losses.png"):
     plt.savefig('losses_video_jepa.png')
 
 
+@torch.no_grad()
+def save_sequence_video(model, dataset, device, save_path="video_jepa_sequence.gif", fps=2):
+    model.eval()
+    idx = np.random.randint(len(dataset))
+    frames = dataset[idx].unsqueeze(0).to(device)
+    pred_latents, _ = model(frames)
+    pred_maps = pred_latents.view(model.n_pred, pred_latents.size(2), pred_latents.size(3), pred_latents.size(4))
+    pred_frames = model.decoder(pred_maps).cpu()
+    gt_frames = frames[0].cpu()
+
+    seq_frames = torch.cat([gt_frames[: model.n_ctx], pred_frames], dim=0)
+
+    fig, ax = plt.subplots(figsize=(3, 3))
+    ax.set_xticks([])
+    ax.set_yticks([])
+    im = ax.imshow(seq_frames[0, 0], cmap="gray", vmin=0, vmax=1)
+
+    def update(i):
+        im.set_data(seq_frames[i, 0])
+        ax.set_title(f"frame {i}")
+        return (im,)
+
+    ani = animation.FuncAnimation(fig, update, frames=seq_frames.size(0), interval=1000 // fps, blit=True)
+    ani.save(save_path, writer=animation.PillowWriter(fps=fps))
+    plt.close(fig)
+    print(f"Saved sequence video → {save_path}")
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -333,6 +362,11 @@ def main():
 
     plot_losses(train_losses, val_losses)
     visualise_predictions(model, val_ds, DEVICE)
+    for i in range(5):
+        save_sequence_video(model, val_ds, DEVICE, save_path=f"video_jepa_sequence_{i + 1}.gif", fps=2)
+
+
+    
 
 
 if __name__ == "__main__":
